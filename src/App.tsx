@@ -17,6 +17,8 @@ import { WhatWentWrong } from './pages/WhatWentWrong';
 import { AletwendeSend } from './pages/AletwendeSend';
 import { Shop } from './pages/Shop';
 import { OrderFoodies } from './pages/OrderFoodies';
+import { OrderClothes } from './pages/OrderClothes';
+import { OrderHardware } from './pages/OrderHardware';
 import { FoodiesRoute } from './pages/FoodiesRoute';
 import { FoodDelivery } from './pages/FoodDelivery';
 import { MessageProvider } from './contexts/MessageContext';
@@ -332,6 +334,14 @@ function AppContent() {
               <Route
                 path="/order-foodies/:storeId"
                 element={<PageTransition><OrderFoodies /></PageTransition>}
+              />
+              <Route
+                path="/order-clothes/:storeId"
+                element={<PageTransition><OrderClothes /></PageTransition>}
+              />
+              <Route
+                path="/order-hardware/:storeId"
+                element={<PageTransition><OrderHardware /></PageTransition>}
               />
               <Route
                 path="/foodies-route"

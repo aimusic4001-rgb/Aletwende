@@ -1,22 +1,55 @@
 import React, { useState, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Search, Star, ChevronRight } from 'lucide-react';
-import { mockStores, Store } from '../data/storesData';
+import { mockStores, Store, StoreCategory, getStoresByCategory } from '../data/storesData';
 
 export const Shop: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchQuery, setSearchQuery] = useState('');
+  
+  // Get category from navigation state, default to 'food'
+  const category: StoreCategory = (location.state?.category as StoreCategory) || 'food';
+
+  // Get page title based on category
+  const getPageTitle = () => {
+    switch (category) {
+      case 'food':
+        return 'Foodies';
+      case 'clothes':
+        return 'Clothes & Others';
+      case 'hardware':
+        return 'Hardware';
+      default:
+        return 'Aletwende Send';
+    }
+  };
+
+  // Get category tag text
+  const getCategoryTag = () => {
+    switch (category) {
+      case 'food':
+        return 'Food Shops';
+      case 'clothes':
+        return 'Clothing Stores';
+      case 'hardware':
+        return 'Hardware Stores';
+      default:
+        return 'Shops';
+    }
+  };
 
   const filteredStores = useMemo(() => {
+    const categoryStores = getStoresByCategory(category);
     if (!searchQuery.trim()) {
-      return mockStores;
+      return categoryStores;
     }
-    return mockStores.filter(store =>
+    return categoryStores.filter(store =>
       store.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      store.category?.toLowerCase().includes(searchQuery.toLowerCase())
+      store.subcategory?.toLowerCase().includes(searchQuery.toLowerCase())
     );
-  }, [searchQuery]);
+  }, [searchQuery, category]);
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -39,7 +72,19 @@ export const Shop: React.FC = () => {
   };
 
   const handleStoreClick = (store: Store) => {
-    navigate(`/order-foodies/${store.id}`);
+    switch (category) {
+      case 'food':
+        navigate(`/order-foodies/${store.id}`);
+        break;
+      case 'clothes':
+        navigate(`/order-clothes/${store.id}`);
+        break;
+      case 'hardware':
+        navigate(`/order-hardware/${store.id}`);
+        break;
+      default:
+        navigate(`/order-foodies/${store.id}`);
+    }
   };
 
   return (
@@ -59,7 +104,7 @@ export const Shop: React.FC = () => {
           >
             <ArrowLeft size={20} className="text-gray-700" />
           </motion.button>
-          <h1 className="text-2xl font-bold text-gray-900">Aletwende Send</h1>
+          <h1 className="text-2xl font-bold text-gray-900">{getPageTitle()}</h1>
         </div>
 
         {/* Search Box */}
@@ -88,7 +133,7 @@ export const Shop: React.FC = () => {
         transition={{ delay: 0.15 }}
       >
         <div className="inline-block bg-gradient-to-r from-green-50 to-green-100 border-2 border-green-600 rounded-full px-6 py-2">
-          <span className="font-semibold text-green-700">Shops</span>
+          <span className="font-semibold text-green-700">{getCategoryTag()}</span>
         </div>
       </motion.div>
 

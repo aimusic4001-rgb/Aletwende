@@ -74,7 +74,11 @@ export const AletwendeSend: React.FC = () => {
 
   const handleCategoryClick = (categoryId: string) => {
     if (categoryId === 'foodies') {
-      navigate('/shop');
+      navigate('/shop', { state: { category: 'food' } });
+    } else if (categoryId === 'clothes') {
+      navigate('/shop', { state: { category: 'clothes' } });
+    } else if (categoryId === 'hardware') {
+      navigate('/shop', { state: { category: 'hardware' } });
     } else if (categoryId === 'package') {
       navigate('/your-route', { state: { serviceType: 'package' } });
     } else if (categoryId === 'towing') {

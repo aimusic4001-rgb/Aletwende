@@ -1,5 +1,8 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { Shirt, Wrench } from 'lucide-react';
+
+type OrderCategory = 'food' | 'clothes' | 'hardware';
 
 interface DeliveryMode {
   id: 'motorbike' | 'car' | 'bicycle';
@@ -17,6 +20,7 @@ interface DeliveryCardProps {
   isSelected: boolean;
   onSelect: () => void;
   index: number;
+  category?: OrderCategory;
 }
 
 export function DeliveryCard({
@@ -25,8 +29,21 @@ export function DeliveryCard({
   totalItemCount,
   isSelected,
   onSelect,
-  index
+  index,
+  category = 'food'
 }: DeliveryCardProps) {
+  const getCategoryIcon = () => {
+    switch (category) {
+      case 'food':
+        return <span>🍔</span>;
+      case 'clothes':
+        return <Shirt size={14} className="text-blue-600" />;
+      case 'hardware':
+        return <Wrench size={14} className="text-amber-600" />;
+      default:
+        return <span>🍔</span>;
+    }
+  };
   // Each card calculates its own total independently
   const cardTotal = subtotal + mode.deliveryFee;
 
@@ -52,7 +69,7 @@ export function DeliveryCard({
           <h3 className="font-bold text-gray-900 text-base mb-1">{mode.label}</h3>
           <div className="flex items-center gap-2 text-sm text-gray-600">
             <span>{mode.time}</span>
-            <span>🍔{totalItemCount}</span>
+            <span className="flex items-center gap-0.5">{getCategoryIcon()}{totalItemCount}</span>
           </div>
           <p className="text-xs text-gray-500 mt-1">{mode.description}</p>
         </div>

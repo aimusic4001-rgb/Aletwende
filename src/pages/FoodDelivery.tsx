@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, PanInfo, AnimatePresence } from 'framer-motion';
 import { X, Plus, Calendar, User, Briefcase, ChevronDown } from 'lucide-react';
 import { useGlobalCart } from '../contexts/GlobalCartContext';
 import { DeliveryCard } from '../components/DeliveryCard';
+
+type OrderCategory = 'food' | 'clothes' | 'hardware';
 
 interface DeliveryMode {
   id: 'motorbike' | 'car' | 'bicycle';
@@ -25,7 +27,16 @@ const SNAP_THRESHOLD = 65;
 
 export function FoodDelivery() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { cart } = useGlobalCart();
+
+  // Get category from navigation state or localStorage
+  const category: OrderCategory = (location.state?.category as OrderCategory) || 'food';
+
+  // Category-specific label helpers
+  const getSubtotalLabel = () => {
+    return category === 'food' ? 'Food subtotal' : 'Item subtotal';
+  };
 
   // Load data from localStorage (from FoodiesRoute)
   const [routeData, setRouteData] = useState<any>(() => {
@@ -187,7 +198,9 @@ export function FoodDelivery() {
     navigate('/confirm-order', {
       state: {
         orderType: 'food',
+        category,
         orderData: {
+          category,
           deliveryMode: selectedDeliveryMode,
           pickupAddress: routeData.pickupLocation || 'Current Location',
           destinationAddress: routeData.deliveryLocation || 'Destination',
@@ -409,6 +422,7 @@ export function FoodDelivery() {
                 isSelected={selectedModeId === mode.id}
                 onSelect={() => setSelectedModeId(mode.id)}
                 index={index}
+                category={category}
               />
             ))}
           </div>
@@ -420,7 +434,7 @@ export function FoodDelivery() {
             transition={{ delay: 0.2 }}
           >
             <div className="flex justify-between text-sm">
-              <span className="text-gray-600">Food subtotal</span>
+              <span className="text-gray-600">{getSubtotalLabel()}</span>
               <span className="font-medium text-gray-900">R {foodSubtotal}</span>
             </div>
             <div className="flex justify-between text-sm">

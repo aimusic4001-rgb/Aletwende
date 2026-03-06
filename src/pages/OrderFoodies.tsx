@@ -69,7 +69,7 @@ export const OrderFoodies: React.FC = () => {
 
   const handleCompleteOrder = () => {
     if (cartCount === 0) return;
-    navigate('/foodies-route');
+    navigate('/foodies-route', { state: { category: 'food' } });
   };
 
   const containerVariants = {

@@ -66,7 +66,7 @@ export const OrderClothes: React.FC = () => {
 
   const handleCompleteOrder = () => {
     if (cartCount === 0) return;
-    navigate('/foodies-route');
+    navigate('/foodies-route', { state: { category: 'clothes' } });
   };
 
   const containerVariants = {

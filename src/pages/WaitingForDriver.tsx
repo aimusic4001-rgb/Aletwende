@@ -43,9 +43,17 @@ export const WaitingForDriver: React.FC<WaitingForDriverProps> = ({
   const { createRide, currentRide, isLoading } = useFirebaseRide(currentRideId);
   const { profile } = useUserProfile();
 
-  const { orderType = 'ride', requestId, orderData = {} } = location.state || {};
+  const { orderType = 'ride', requestId, orderData = {}, category = 'food' } = location.state || {};
   const isFood = orderType === 'food';
   const isService = orderType === 'service';
+
+  // Category-specific label helpers
+  const getCancelOrderLabel = () => {
+    if (isFood) {
+      return category === 'food' ? 'food order' : 'order';
+    }
+    return 'ride';
+  };
   const collectionName = isService ? 'serviceRequests' : (isFood ? 'foodOrders' : 'rides');
   const orderId = requestId || currentRideId;
 
@@ -88,6 +96,7 @@ export const WaitingForDriver: React.FC<WaitingForDriverProps> = ({
           navigate('/driver-coming', {
             state: {
               orderType,
+              category,
               requestId: orderId,
               orderData: data
             }
@@ -283,10 +292,10 @@ export const WaitingForDriver: React.FC<WaitingForDriverProps> = ({
                     </div>
                   </div>
 
-                  <h3 className="text-2xl font-bold text-gray-900 mb-4 text-center">Cancel {isFood ? 'food order' : 'ride'}?</h3>
+                  <h3 className="text-2xl font-bold text-gray-900 mb-4 text-center">Cancel {getCancelOrderLabel()}?</h3>
                   <p className="text-gray-600 text-center mb-8">
                     {isFood
-                      ? 'Are you sure you want to cancel this food order?'
+                      ? `Are you sure you want to cancel this ${getCancelOrderLabel()}?`
                       : 'Are you sure you want to cancel this ride request?'}
                   </p>
 

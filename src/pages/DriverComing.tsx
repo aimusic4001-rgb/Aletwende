@@ -55,10 +55,19 @@ export const DriverComing: React.FC<DriverComingProps> = ({
   const { currentRide } = useFirebaseRide(currentRideId);
   const { unreadMessageCount, markMessagesAsRead } = useMessageContext();
 
-  const { orderType = 'ride', requestId, orderData = {} } = location.state || {};
+  const { orderType = 'ride', requestId, orderData = {}, category = 'food' } = location.state || {};
   const isFood = orderType === 'food';
   const isService = orderType === 'service';
   const orderId = requestId || currentRideId;
+
+  // Category-specific label helpers
+  const getItemsLabel = () => {
+    return category === 'food' ? 'Food Items' : 'Items';
+  };
+
+  const getSubtotalLabel = () => {
+    return category === 'food' ? 'Food subtotal' : 'Item subtotal';
+  };
 
   const [driverInfo, setDriverInfo] = useState<DriverInfo | null>(null);
   const [rideStatus, setRideStatus] = useState<string>('accepted');
@@ -362,7 +371,7 @@ export const DriverComing: React.FC<DriverComingProps> = ({
                 <>
                   {/* Food Order Details */}
                   <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-                    <h3 className="font-semibold text-gray-900 mb-3">Food Items</h3>
+                    <h3 className="font-semibold text-gray-900 mb-3">{getItemsLabel()}</h3>
                     <div className="bg-gray-50 rounded-xl p-4">
                       <div className="space-y-2 max-h-40 overflow-y-auto">
                         {(foodOrderDetails?.items || orderData?.items || []).map((item: any, idx: number) => (
@@ -401,7 +410,7 @@ export const DriverComing: React.FC<DriverComingProps> = ({
                     <h3 className="font-semibold text-gray-900 mb-3">Payment summary</h3>
                     <div className="bg-gray-50 rounded-xl p-4 space-y-2">
                       <div className="flex justify-between text-sm">
-                        <span className="text-gray-600">Food subtotal</span>
+                        <span className="text-gray-600">{getSubtotalLabel()}</span>
                         <span className="font-medium text-gray-900">R {foodOrderDetails?.foodSubtotal || orderData?.foodSubtotal || 0}</span>
                       </div>
                       <div className="flex justify-between text-sm">

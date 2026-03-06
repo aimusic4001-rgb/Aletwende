@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, X, Clock, ChevronRight } from 'lucide-react';
+import { Plus, X, Clock, ChevronRight, Shirt, Wrench } from 'lucide-react';
 import { useGlobalCart } from '../contexts/GlobalCartContext';
 import { useGeolocation } from '../hooks/useGeolocation';
 import { mockDeliveryAddresses, getDeliveryAddressSuggestions } from '../data/mockDeliveryAddresses';
+
+type OrderCategory = 'food' | 'clothes' | 'hardware';
 
 interface Stop {
   id: string;
@@ -18,6 +20,40 @@ export function FoodiesRoute() {
   const location = useLocation();
   const { address: currentLocation } = useGeolocation();
   const { cart, removeFromCart } = useGlobalCart();
+
+  // Get category from navigation state, default to 'food'
+  const category: OrderCategory = (location.state?.category as OrderCategory) || 'food';
+
+  // Category-specific helpers
+  const getCategoryIcon = () => {
+    switch (category) {
+      case 'food':
+        return <span className="text-sm">🍔</span>;
+      case 'clothes':
+        return <Shirt size={14} className="text-blue-600" />;
+      case 'hardware':
+        return <Wrench size={14} className="text-amber-600" />;
+      default:
+        return <span className="text-sm">🍔</span>;
+    }
+  };
+
+  const getViewButtonText = () => {
+    return category === 'food' ? 'View your foodies' : 'View your items';
+  };
+
+  const getAddButtonText = (count: number) => {
+    if (count === 0) return category === 'food' ? 'Add food' : 'Add items';
+    return category === 'food' ? `Food added (${count})` : `Items added (${count})`;
+  };
+
+  const getModalTitle = () => {
+    return category === 'food' ? `Your Food (${unselectedFoods.length})` : `Your Items (${unselectedFoods.length})`;
+  };
+
+  const getStopModalTitle = () => {
+    return category === 'food' ? 'Select Food for Stop' : 'Select Items for Stop';
+  };
 
   const currentLocationInputRef = useRef<HTMLInputElement>(null);
   const stopInputRefs = useRef<{ [key: string]: HTMLInputElement }>({});
@@ -230,6 +266,7 @@ export function FoodiesRoute() {
     // Save route data to localStorage before navigation
     const routeData = {
       deliveryLocation,
+      category,
       stops: stops.map(stop => ({
         id: stop.id,
         address: stop.address,
@@ -250,7 +287,7 @@ export function FoodiesRoute() {
     localStorage.setItem('FOODIES_ROUTE_DATA', JSON.stringify(routeData));
     console.log('📦 Saved route data to localStorage:', routeData);
 
-    navigate('/food-delivery');
+    navigate('/food-delivery', { state: { category } });
   };
 
   const pickupLocation = cart[0]?.storeName || 'Store';
@@ -262,8 +299,7 @@ export function FoodiesRoute() {
 
   const getStopButtonText = (stopId: string): string => {
     const count = getFoodCountForStop(stopId);
-    if (count === 0) return 'Add food';
-    return `Food added (${count})`;
+    return getAddButtonText(count);
   };
 
   const isFoodDisabled = (foodId: string, stopId: string): boolean => {
@@ -366,8 +402,8 @@ export function FoodiesRoute() {
                   className="relative ml-2 flex items-center gap-1 bg-gray-50 px-2 py-1 rounded-full border border-gray-200 hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   whileTap={{ scale: cart.length > 0 ? 0.95 : 1 }}
                 >
-                  <span className="text-sm">🍔</span>
-                  <span className="text-[10px] font-medium text-gray-700">View your foodies</span>
+                  {getCategoryIcon()}
+                  <span className="text-[10px] font-medium text-gray-700">{getViewButtonText()}</span>
                   {unselectedFoods.length > 0 && (
                     <motion.span
                       initial={{ scale: 0 }}
@@ -547,7 +583,7 @@ export function FoodiesRoute() {
               transition={{ type: 'spring', damping: 25, stiffness: 300 }}
             >
               <div className="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between rounded-t-3xl">
-                <h2 className="text-xl font-bold text-gray-900">Your Food ({unselectedFoods.length})</h2>
+                <h2 className="text-xl font-bold text-gray-900">{getModalTitle()}</h2>
                 <motion.button
                   onClick={() => setShowCurrentLocationModal(false)}
                   className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center hover:bg-gray-200 transition-colors"
@@ -619,7 +655,7 @@ export function FoodiesRoute() {
               transition={{ type: 'spring', damping: 25, stiffness: 300 }}
             >
               <div className="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between rounded-t-3xl">
-                <h2 className="text-xl font-bold text-gray-900">Select Food for Stop</h2>
+                <h2 className="text-xl font-bold text-gray-900">{getStopModalTitle()}</h2>
                 <motion.button
                   onClick={() => setShowStopModal(null)}
                   className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center hover:bg-gray-200 transition-colors"

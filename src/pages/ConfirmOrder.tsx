@@ -45,10 +45,20 @@ export const ConfirmOrder: React.FC<ConfirmOrderProps> = ({
     vehicle,
     extraSelection,
     pickupAddress,
-    destinationAddress
+    destinationAddress,
+    category = 'food'
   } = location.state || {};
 
   const isFood = orderType === 'food';
+
+  // Category-specific label helpers
+  const getItemsLabel = () => {
+    return category === 'food' ? 'Food Items' : 'Items';
+  };
+
+  const getSubtotalLabel = () => {
+    return category === 'food' ? 'Food subtotal' : 'Item subtotal';
+  };
 
   const finalDestination = isFood ? orderData.destinationAddress : destination;
   const finalPickup = isFood ? orderData.pickupAddress : pickup;
@@ -143,6 +153,7 @@ export const ConfirmOrder: React.FC<ConfirmOrderProps> = ({
       } else if (isFood) {
         const foodOrder = {
           type: 'food',
+          category,
           deliveryMode: orderData.deliveryMode,
           pickupAddress: orderData.pickupAddress,
           destinationAddress: orderData.destinationAddress,
@@ -169,6 +180,7 @@ export const ConfirmOrder: React.FC<ConfirmOrderProps> = ({
         navigate('/waiting-for-driver', {
           state: {
             orderType: 'food',
+            category,
             requestId: foodOrderId,
             orderData: foodOrder
           }
@@ -317,7 +329,7 @@ export const ConfirmOrder: React.FC<ConfirmOrderProps> = ({
 
               {orderData.items && orderData.items.length > 0 && (
                 <div className="bg-gray-50 rounded-xl p-4">
-                  <h3 className="font-semibold text-gray-900 mb-3">Food Items</h3>
+                  <h3 className="font-semibold text-gray-900 mb-3">{getItemsLabel()}</h3>
                   <div className="space-y-2 max-h-32 overflow-y-auto">
                     {orderData.items.map((item: any, idx: number) => (
                       <div key={idx} className="flex justify-between text-sm">
@@ -332,7 +344,7 @@ export const ConfirmOrder: React.FC<ConfirmOrderProps> = ({
               <div className="bg-gray-50 rounded-xl p-4 space-y-2">
                 <h3 className="font-semibold text-gray-900 mb-3">Payment Summary</h3>
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-600">Food subtotal</span>
+                  <span className="text-gray-600">{getSubtotalLabel()}</span>
                   <span className="font-medium text-gray-900">R {orderData.foodSubtotal}</span>
                 </div>
                 <div className="flex justify-between text-sm">
